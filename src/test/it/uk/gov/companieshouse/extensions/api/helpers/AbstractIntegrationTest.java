@@ -1,14 +1,18 @@
 package uk.gov.companieshouse.extensions.api.helpers;
 
 
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
+
+import com.fasterxml.jackson.databind.ObjectMapper;
 import java.util.function.Supplier;
+import org.bson.Document;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
 import org.springframework.data.mongodb.core.MongoTemplate;
-import org.bson.Document;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.context.web.WebAppConfiguration;
@@ -20,34 +24,32 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.mongodb.MongoDBContainer;
 import uk.gov.companieshouse.api.handler.filetransfer.InternalFileTransferClient;
 
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
-
 @SpringBootTest
 @WebAppConfiguration
 @Testcontainers
 @TestPropertySource(locations = "classpath:it/itest.properties")
 public abstract class AbstractIntegrationTest {
+    // COMMON CONSTANTS
+    protected static final String EXTENSIONS_COLLECTION_NAME = "extension_requests";
+
     // Infrastructure
     @Container
     @ServiceConnection
     static MongoDBContainer mongo =
         new MongoDBContainer("mongo:7.0");
     @Autowired
-    private MongoTemplate mongoTemplate;
+    protected MongoTemplate mongoTemplate;
     @Autowired
     private WebApplicationContext webApplicationContext;
-
 
     // Common external dependencies
     @MockitoBean(name = "internalFileTransferClient")
     private Supplier<InternalFileTransferClient> internalFileTransferClientSupplier;
 
-
     // Available to integration tests
     protected MockMvc mockMvc;
     protected InternalFileTransferClient internalFileTransferClient;
-
+    protected final ObjectMapper objectMapper = new ObjectMapper();
 
     @BeforeEach
     void integrationTestSetup() {
