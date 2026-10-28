@@ -3,6 +3,7 @@ package uk.gov.companieshouse.extensions.api.requests;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Component;
+import org.springframework.web.util.UriComponentsBuilder;
 import uk.gov.companieshouse.extensions.api.logger.LogMethodCall;
 import uk.gov.companieshouse.service.ServiceException;
 import uk.gov.companieshouse.service.links.Links;
@@ -40,9 +41,12 @@ public class RequestsService {
         return extensionRequestsRepository.save(entity);
     }
 
-    public ExtensionRequestFullEntity insertExtensionsRequest(ExtensionCreateRequest extensionCreateRequest, CreatedBy
-        createdBy, String reqUri, String companyNumber) {
-
+    public ExtensionRequestFullEntity insertExtensionsRequest(
+            ExtensionCreateRequest extensionCreateRequest,
+            CreatedBy createdBy,
+            String reqUri,
+            String companyNumber
+    ) {
         ExtensionRequestFullEntity extensionRequestFullEntity = ExtensionRequestFullEntityBuilder
             .newInstance()
             .withCompanyNumber(companyNumber)
@@ -53,13 +57,12 @@ public class RequestsService {
             .withStatus()
             .build();
 
-        ExtensionRequestFullEntity savedEntity = extensionRequestsRepository.insert
-            (extensionRequestFullEntity);
+        ExtensionRequestFullEntity savedEntity = extensionRequestsRepository.insert(extensionRequestFullEntity);
 
-        String linkToSelf = reqUri + savedEntity.getId();
+        String linkToSelf = UriComponentsBuilder.fromUriString(reqUri).pathSegment(savedEntity.getId()).build().toUriString();
         Links links = new Links();
         links.setLink(ExtensionsLinkKeys.SELF, linkToSelf);
-        extensionRequestFullEntity.setLinks(links);
-        return extensionRequestsRepository.save(extensionRequestFullEntity);
+        savedEntity.setLinks(links);
+        return extensionRequestsRepository.save(savedEntity);
     }
 }
