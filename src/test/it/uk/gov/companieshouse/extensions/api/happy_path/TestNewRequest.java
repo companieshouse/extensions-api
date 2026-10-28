@@ -39,6 +39,7 @@ class TestNewRequest extends AbstractIntegrationTest {
         assertThat(body.get("accounting_period_end_on").asText()).isEqualTo(TstDataBuilder.DEFAULT_ACCOUNTING_PERIOD_END_ON);
         String mongoID = body.get("id").asText();
         assertThat(body.get("links").get("self").asText()).isEqualTo("/company/" + COMPANY_NUMBER + "/extensions/requests/" + mongoID);
+        assertThat(body.get("status").asText()).isEqualTo("OPEN");
 
         // Check mongo updated
         List<Document> documents = this.mongoTemplate.findAll(Document.class, EXTENSIONS_COLLECTION_NAME);
@@ -57,5 +58,6 @@ class TestNewRequest extends AbstractIntegrationTest {
         assertThat(
             document.get("links", Document.class).get("linksMap", Document.class).getString("self")
         ).isEqualTo("/company/" + COMPANY_NUMBER + "/extensions/requests/" + mongoID);
+        assertThat(document.getString("status")).isEqualTo("OPEN");
     }
 }
