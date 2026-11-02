@@ -1,4 +1,4 @@
-package uk.gov.companieshouse.extensions.api.happy_path;
+package uk.gov.companieshouse.extensions.api.tests;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -14,7 +14,7 @@ import org.springframework.test.web.servlet.MvcResult;
 import uk.gov.companieshouse.extensions.api.helpers.AbstractIntegrationTest;
 import uk.gov.companieshouse.extensions.api.helpers.TstDataBuilder;
 
-class TestNewRequest extends AbstractIntegrationTest {
+class TestHappyPath extends AbstractIntegrationTest {
 
     private static final Integer COMPANY_NUMBER = 12345678;
 
