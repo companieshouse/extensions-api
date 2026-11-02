@@ -16,7 +16,9 @@ import uk.gov.companieshouse.extensions.api.helpers.TstDataBuilder;
 
 class TestHappyPath extends AbstractIntegrationTest {
 
+    private static final String MOCK_REQUEST_MONGO_ID = "012345670123456701234567";
     private static final Integer COMPANY_NUMBER = 12345678;
+    private static final String COMPANY_NUMBER_STR = COMPANY_NUMBER.toString();
 
     @Test
     void postNewRequest() throws Exception {
@@ -40,6 +42,7 @@ class TestHappyPath extends AbstractIntegrationTest {
         String mongoID = body.get("id").asText();
         assertThat(body.get("links").get("self").asText()).isEqualTo("/company/" + COMPANY_NUMBER + "/extensions/requests/" + mongoID);
         assertThat(body.get("status").asText()).isEqualTo("OPEN");
+        assertThat(body.get("reasons")).isNotNull().isEmpty();
 
         // Check mongo updated
         List<Document> documents = this.mongoTemplate.findAll(Document.class, EXTENSIONS_COLLECTION_NAME);
@@ -59,5 +62,14 @@ class TestHappyPath extends AbstractIntegrationTest {
             document.get("links", Document.class).get("linksMap", Document.class).getString("self")
         ).isEqualTo("/company/" + COMPANY_NUMBER + "/extensions/requests/" + mongoID);
         assertThat(document.getString("status")).isEqualTo("OPEN");
+        assertThat(document.getList("reasons", Document.class)).isNotNull().isEmpty();
+    }
+
+    @Test
+    void postNewReason() throws Exception {
+
+        // Load Request into mongo
+        mongoTemplate.insert(TstDataBuilder.getMongoEmptyRequest(MOCK_REQUEST_MONGO_ID, COMPANY_NUMBER_STR), EXTENSIONS_COLLECTION_NAME);
+
     }
 }
